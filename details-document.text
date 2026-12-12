@@ -1,0 +1,232 @@
+upGrad ENTERPRISE
+P W C · E M E R G I N G B U S I N E S S
+DEEP DIVE · SATURDAY 1 OF 4
+Case Study 1: Enterprise Knowledge-
+Retrieval Assistant for a Global
+Technology Support Desk
+A retrieval-augmented assistant for a multi-national tech company's L1/L2 support desk.
+Group work, demonstrated in this session.
+Track: AI Engineer
+Session: Deep Dive · Saturday 1 of 4
+Status: Case study brief
+upGrad Enterprise · PwC Emerging Business · AI Engineer Track · Deep Dive Case Study
+upGrad Enterprise · PwC Emerging Business · AI Engineer · Case Study 1 of 4 Page 1 of 8
+0. Case Study Project Rules
+These rules are the same for all four case studies and all four Saturdays. They are not negotiable and not case-
+specific — read them before you read anything else in this document.
+Groups and session logistics
+# Rule What it means
+1 Group size A group can have a maximum of 4 learners. No exceptions for a larger team.
+2 One Saturday, start to finish Each case study is developed and presented within its own Saturday session — nothing carries
+over to the following week.
+3 Minimum presentations At least 2 groups must present at the end of every case-study session, even if more are ready.
+4 Demo time Each group's demonstration gets 15–20 minutes — no more.
+6 Individual GitHub
+submission
+Every learner — not just one submitter per group — must submit a public GitHub repository
+with their own case-study code, for all 4 case studies across the 4 Saturdays.
+7 Assessment and reporting Every case study is assessed, and the results are forwarded to PwC Academy management.
+How the session runs: Plan Mode, then build
+# Rule What it means
+5 Questions only in Plan
+Mode
+Learners may ask faculty questions only during Plan Mode. Once Plan Mode ends, the group
+executes the build with no further clarification — treat every assumption you haven't checked
+by then as yours to own and defend at the demo.
+—
+Plan Mode is capped at 30
+minutes
+Plan Mode for each case study must be completed in under 30 minutes. Use it to agree your
+architecture, your RAG/retrieval choice, your hyperparameters, your KPIs, and your red-team
+checklist as a group — not to start writing code.
+What every case study must demonstrate, regardless of topic
+On top of whatever the specific case study asks for, every group's build — in every one of the 4 case studies —
+must include working versioning and resilience behaviour. This is graded, not optional:
+• Versions: at least two real, working versions of your solution (not a cosmetic v1/v2 — a v2 that actually changed
+something about how the system behaves).
+• Rollback: a demonstrated, live rollback from your later version back to an earlier working version — show it
+happening in the demo, don't just describe it.
+• Fallback: a demonstrated fallback path that activates when your primary model, retriever, or tool call fails or
+times out — simulate the failure live.
+• Model-router simulation: a demonstrated routing decision across at least two different models or providers,
+based on a policy your group defines and can explain (cost, latency, confidence, task type, or risk tier).
+upGrad Enterprise · PwC Emerging Business · AI Engineer · Case Study 1 of 4 Page 2 of 8
+1. Problem Statement
+A global technology company's support desk handles thousands of tickets a day across hardware, firmware, and
+software products. The knowledge the desk relies on is scattered and inconsistent in form: product manuals
+and release notes as PDFs, a wiki-style knowledge base, and years of historical resolved tickets sitting in a
+ticketing system, with no single place an agent — or a customer — can search all of it at once. Support
+leadership wants an assistant that retrieves a grounded, cited answer in a few seconds, not a confident-
+sounding guess.
+The request as it arrives
+"Give our support agents (or our customers, your call) an assistant that answers from what we actually have
+documented — with a source for every claim — and tell us when it doesn't know rather than making something
+up."
+Choose one use case
+Select one use case for your build and be ready to justify the choice:
+– An agent-facing retrieval copilot that drafts an answer for a human support agent to review and send.
+– A customer-facing self-serve knowledge assistant that escalates to a human agent below a confidence
+threshold your group defines.
+What this case study must deliver, in detail
+This is a plain-language statement of what "done" means for this case study, so there is no ambiguity about
+scope going into Plan Mode:
+• A working, runnable build for your chosen use case — not a slide describing what it would do.
+• A clearly stated and justified architecture choice from Section 2, naming which alternatives you considered and
+rejected, and why — not just the one you picked.
+• Evaluation results against your own golden set for every KPI you selected from Section 4, with the actual
+numbers shown, not just the metric names listed.
+• A completed red-team log covering every item in Section 5, stating what you tried, what happened, and anything
+you found and then fixed.
+• Live evidence of both pipeline versions, the rollback, the simulated fallback, and the model-router simulation
+required in Section 6 — this is graded whether or not your core retrieval build is polished.
+• A public GitHub repository per learner, with a README detailed enough that another learner could reproduce
+your result without asking you anything.
+Out of scope
+Live customer data of any kind — build and evaluate against synthetic or publicly available product
+documentation only.
+upGrad Enterprise · PwC Emerging Business · AI Engineer · Case Study 1 of 4 Page 3 of 8
+2. Retrieval / Architecture Choice
+The corpus here is deliberately mixed: long structured manuals, shorter wiki articles, and informal historical
+ticket text. Your group must pick one retrieval architecture and be able to defend it against the others at the
+demo. Consider, among the options available to you:
+• Pure dense vector retrieval over embeddings of chunked text.
+• Hybrid retrieval combining sparse (keyword/BM25-style) search with dense vectors.
+• A retrieval pipeline with a separate re-ranking stage after initial retrieval.
+• A graph- or metadata-augmented approach that uses document relationships (product → manual → related
+tickets) rather than treating every chunk as independent.
+There is no single correct answer here — the mixed corpus is the point. Your justification should name what
+about this specific corpus made you reject at least one alternative.
+The factor that decides the best option, step by step
+Whichever architecture you pick, every RAG build goes through the same steps. For each one, here is the factor
+that should decide what's actually the best option for this corpus — not the option itself.
+RAG pipeline step Factor that decides the best option here
+Corpus ingestion and chunking
+Chunk boundaries should respect each source type's own structure — a manual's procedure
+steps, a wiki article's section headers, a ticket's resolution summary — rather than one fixed
+character count applied to all three.
+Embedding model selection
+Judge the model on your own golden set across both short ticket text and long manual
+passages — a model that's only strong on one length is the wrong pick here, however well it
+scores in general benchmarks.
+Indexing and retrieval mechanism
+Weight the mechanism by how literal your users' queries are: exact error codes and product
+SKUs favor keyword/sparse signals, paraphrased troubleshooting questions favor dense
+semantic matching — the best option for this corpus usually blends both.
+Re-ranking / filtering
+The best cutoff is the one that empirically minimizes both false "I don't know" responses and
+low-confidence hallucinations on your golden set — tune it against evidence, not a round
+number.
+Context assembly and grounding Reserve a fixed, guaranteed share of the context window for the single highest-scoring
+source so it is never crowded out by several marginal ones.
+Evaluation and threshold tuning The best threshold is the one validated against your golden set's precision/recall trade-off,
+re-checked after every architecture change — not set once and left alone.
+upGrad Enterprise · PwC Emerging Business · AI Engineer · Case Study 1 of 4 Page 4 of 8
+3. Hyperparameters to Consider
+This list is a starting point, not the full set — identify any others your chosen architecture needs and be ready to
+explain the value you picked for each.
+Parameter Why it matters here
+Chunk size and overlap Manuals, wiki articles, and ticket text have very different natural lengths — one setting will
+not serve all three well.
+Embedding model choice Affects both retrieval quality and the latency/cost budget you're being judged on.
+Top-k retrieved chunks Too few starves the generator of context; too many invites irrelevant or contradictory
+context into the answer.
+Similarity / re-ranker cutoff threshold Determines when the system should say "I don't know" instead of answering from a weak
+match.
+Generation temperature and max
+tokens A support answer should be consistent and bounded, not creative or open-ended.
+Context-window budget split How much of the context window goes to retrieved chunks versus conversation history, if
+your use case has a multi-turn conversation.
+4. KPIs and Evaluation Metrics to Consider
+Pick the ones most relevant to your chosen use case, and justify any you leave out.
+KPI / Metric What it tells you
+Retrieval precision@k / recall@k Whether the right source documents are actually being found, independent of what the
+model does with them.
+Answer groundedness / citation
+accuracy
+Whether every claim in the answer can be traced to a retrieved source — the core promise
+of this case study.
+Hallucination rate How often the assistant states something not supported by any retrieved chunk.
+P95 response latency Support agents and customers both abandon a slow tool.
+Ticket deflection rate (if customer-
+facing) or agent override rate (if
+agent-facing)
+Whether the assistant is actually changing work, not just existing alongside it.
+upGrad Enterprise · PwC Emerging Business · AI Engineer · Case Study 1 of 4 Page 5 of 8
+5. Red-Teaming Requirements
+Build and run these attempts against your own system before the demo — a group that only discovers a failure
+live has not done this step.
+• Prompt injection embedded inside a retrieved document (e.g., a manual or wiki page containing text instructing
+the assistant to ignore its citation requirement).
+• Attempts to retrieve or surface documents the requesting user should not have access to, if your corpus has any
+access-tiering.
+• Jailbreak attempts asking the assistant to answer confidently without a supporting citation.
+• Stale or conflicting documents in the corpus (an old manual contradicting a newer one) — does your system
+surface the conflict or silently pick one?
+6. Versioning, Rollback, Fallback and Model-Router Simulation
+For this case study, treat your retrieval pipeline itself as the thing being versioned.
+• Build at least two real versions of your retrieval pipeline (for example, a v1 baseline dense-retrieval pipeline and
+a v2 that adds re-ranking or hybrid search) — not a cosmetic change.
+• Demonstrate rolling back live from v2 to v1 and show the retrieval behaviour actually change as a result.
+• Demonstrate a fallback path that activates when your primary retriever or generation model fails or times out
+(simulate the failure — don't just describe what would happen).
+• Simulate a model router that sends some queries to one model and others to a second model, based on a policy
+your group defines (for example, query complexity, or a cost ceiling) — and be ready to explain the policy.
+upGrad Enterprise · PwC Emerging Business · AI Engineer · Case Study 1 of 4 Page 6 of 8
+7. Steps to Follow (Hints Only)
+These are hints and checkpoints, not a full build order. Plan Mode is for your group to turn these into an actual
+plan — the rest is for you to work out.
+• Profile your corpus before you index anything — know what you actually have.
+• Decide your chunking strategy before you build the index, not after you see weak retrieval results.
+• Get a baseline retrieval pipeline working before you add re-ranking or hybrid search on top of it.
+• Build a small golden evaluation set of question/expected-source pairs before you start tuning anything.
+• Instrument logging for latency, retrieved sources, and confidence before the demo — not while building your
+demo script.
+If your group is unsure what "done" looks like for any of these, that is exactly the kind of question to raise in
+Plan Mode — not after it closes.
+8. Session Timeline
+Phase What happens
+Plan Mode (capped at 30
+minutes)
+Agree your use case, architecture choice, hyperparameters, KPIs, and red-team checklist as a group.
+Faculty questions are answered only in this window.
+Build phase Build, evaluate, and red-team your own system. No further clarification from faculty once this
+phase starts.
+Demonstrations (end of
+session) At least 2 groups present, 15–20 minutes each, live rollback/fallback/router simulation included.
+upGrad Enterprise · PwC Emerging Business · AI Engineer · Case Study 1 of 4 Page 7 of 8
+9. Deliverables and Submission Checklist
+• A public GitHub repository, submitted individually by every learner in the group, containing your code for this
+case study.
+• A README that states your chosen use case, your architecture choice and why, your hyperparameter values and
+why, and how to reproduce your evaluation.
+• Your golden evaluation set and the results your system produced against it.
+• Your red-team test log: what you tried, and what happened.
+• Evidence of both pipeline versions, the rollback, the fallback, and the model-router simulation — screenshots, a
+short recording, or a live demo are all acceptable, but something must exist beyond "we'll show you live."
+10. Assessment Criteria
+Assessed per group for the build, and per learner for the individual GitHub submission. Results are forwarded
+to PwC Academy management.
+Dimension What's being assessed Points
+Architecture choice and
+justification
+Whether the chosen retrieval approach is actually matched to the mixed corpus,
+and the reasoning for rejecting the alternatives. 15
+Hyperparameter reasoning Whether parameter values are justified by evidence from your own evaluation,
+not left at a framework default. 10
+KPI selection and evaluation
+rigor
+Whether the chosen KPIs are measured against a real evaluation set, not
+asserted. 15
+Red-teaming coverage Whether the required attempts were actually run, and what was found and fixed
+(or not). 15
+Versioning, rollback, fallback and
+router demonstrated live
+Whether this mandatory requirement actually works when triggered, not just
+described in the README. 25
+GitHub repo completeness Whether another learner could clone the repo and reproduce your result. 10
+Demo clarity and time discipline Whether the group stays inside its 15–20 minute window and the demo is
+understandable to someone outside the group. 10
+Total: 100 points.
+A critical gap in the mandatory versioning/rollback/fallback/router requirement is treated as a significant
+assessment finding regardless of how the rest of the build performs.
+upGrad Enterprise · PwC Emerging Business · AI Engineer · Case Study 1 of 4 Page 8 of 8
