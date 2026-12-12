@@ -1,0 +1,9 @@
+numpy
+sentence-transformers
+rank-bm25
+anthropic
+streamlit
+pytest
+python-dotenv
+pypdf
+reportlab

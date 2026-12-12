@@ -1,0 +1,11 @@
+[project]
+name = "rag"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["numpy","sentence-transformers","rank-bm25","anthropic","streamlit","pytest","python-dotenv","pypdf","reportlab"]
+[tool.setuptools.packages.find]
+where = ["src"]
+[project.scripts]
+rag = "rag.cli:main"
+[tool.pytest.ini_options]
+pythonpath = ["src"]
